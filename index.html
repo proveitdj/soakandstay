@@ -19,7 +19,9 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <style>
     :root {
       --bg: #FAF8F5;
@@ -96,7 +98,20 @@
     .select-mini { border: 1px solid var(--border); background: var(--bg); border-radius: 999px; padding: 0.36rem 0.75rem; font-size: 0.8rem; font-weight: 600; }
     .results-meta { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
     #map-container { height: 520px; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); margin-bottom: 1.5rem; }
-    .price-pin { background: var(--primary); color: #FFF; font-weight: 800; font-size: 0.78rem; padding: 0.25rem 0.55rem; border-radius: 999px; border: 2px solid #FFF; white-space: nowrap; display: inline-block; transform: translate(-50%, -50%); }
+    .price-pin { background: var(--primary); color: #FFF; font-weight: 800; font-size: 0.72rem; padding: 0.18rem 0.48rem; border-radius: 999px; border: 1.5px solid #FFF; white-space: nowrap; display: inline-block; transform: translate(-50%, -50%); }
+    .cluster-pin {
+  background: var(--primary);
+  color: #FAF8F5;
+  font-weight: 800;
+  font-size: 0.85rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2.5px solid #FAF8F5;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 10px rgba(27, 67, 50, 0.35);
+}
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.25rem; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-sm); }
     .card-media { position: relative; aspect-ratio: 16 / 10; background: var(--surface-soft); overflow: hidden; }
@@ -338,7 +353,7 @@
     const TYPES = ["All Stays", "Lakeside Caravans", "Cabins & Lodges", "Pods & Huts", "Barns & Cottages", "Unique & Coastal"];
 
     let state = { session: null, authMode: "signin", profile: { name: "Guest", home_region: "All", fav_vibe: "All" }, stays: FALLBACK_STAYS, savedIds: [], ratings: {}, pastStays: [], tab: "explore", viewMode: "list", region: "All", stayType: "All Stays", dogOnly: false, woodOnly: false, electricOnly: false, bookingStay: null };
-    let mapInstance = null, mapMarkers = [];
+    let mapInstance = null, clusterGroup = null;
 
     function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(window.__t); window.__t = setTimeout(() => el.classList.remove("show"), 2600); }
     function setAuthMode(mode) { state.authMode = mode; document.getElementById("tab-signin").classList.toggle("active", mode === "signin"); document.getElementById("tab-signup").classList.toggle("active", mode === "signup"); document.getElementById("signup-fields").classList.toggle("hidden", mode !== "signup"); document.getElementById("auth-submit-btn").textContent = mode === "signin" ? "Sign In & Sync" : "Create Account & Sync"; document.getElementById("auth-msg").textContent = ""; }
@@ -486,16 +501,47 @@
     function renderSaved() { renderCards(state.stays.filter(s => state.savedIds.includes(Number(s.id))), "No saved stays yet", "Tap the heart on any stay to bookmark it."); }
 
     function renderMap(items) {
-      if (!window.L) return;
-      if (!mapInstance) { mapInstance = L.map("map-container").setView([54.0,-2.5],6); L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"&copy; OpenStreetMap"}).addTo(mapInstance); }
-      mapMarkers.forEach(m => mapInstance.removeLayer(m)); mapMarkers = []; const bounds = [];
-      items.forEach(s => {
-        if (!s.lat || !s.lng) return;
-        const m = L.marker([Number(s.lat),Number(s.lng)],{icon:L.divIcon({className:"",html:`<div class="price-pin">£${s.price}</div>`})}).addTo(mapInstance).bindPopup(`<strong>${s.title}</strong><br>£${s.price}/nt<br><button onclick="openBooking(${s.id})" style="margin-top:6px;padding:4px 8px;border:none;border-radius:6px;background:#1B4332;color:#fff;font-weight:700;cursor:pointer;">Book Stay</button>`);
-        mapMarkers.push(m); bounds.push([Number(s.lat),Number(s.lng)]);
-      });
-      setTimeout(() => { mapInstance.invalidateSize(); if (bounds.length) mapInstance.fitBounds(bounds,{padding:[36,36],maxZoom:10}); }, 60);
-    }
+  if (!window.L) return;
+  if (!mapInstance) {
+    mapInstance = L.map("map-container").setView([54.0, -2.5], 6);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(mapInstance);
+  }
+  if (clusterGroup) mapInstance.removeLayer(clusterGroup);
+
+  clusterGroup = L.markerClusterGroup({
+    showCoverageOnHover: false,
+    maxClusterRadius: 45,
+    iconCreateFunction: (cluster) => L.divIcon({
+      html: `<div class="cluster-pin">${cluster.getChildCount()}</div>`,
+      className: "",
+      iconSize: [36, 36]
+    })
+  });
+
+  const bounds = [];
+  items.forEach(s => {
+    if (!s.lat || !s.lng) return;
+    const m = L.marker([Number(s.lat), Number(s.lng)], {
+      icon: L.divIcon({
+        className: "",
+        html: `<div class="price-pin">£${s.price}</div>`
+      })
+    }).bindPopup(
+      `<strong>${s.title}</strong><br>£${s.price}/nt<br>` +
+      `<button onclick="openBooking(${s.id})" style="margin-top:6px;padding:4px 8px;border:none;border-radius:6px;background:#1B4332;color:#fff;font-weight:700;cursor:pointer;">Book Stay</button>`
+    );
+    clusterGroup.addLayer(m);
+    bounds.push([Number(s.lat), Number(s.lng)]);
+  });
+
+  mapInstance.addLayer(clusterGroup);
+  setTimeout(() => {
+    mapInstance.invalidateSize();
+    if (bounds.length) mapInstance.fitBounds(bounds, { padding: [36, 36], maxZoom: 10 });
+  }, 60);
+}
 
     async function toggleSave(id) {
       const stayId = Number(id), exists = state.savedIds.includes(stayId);
