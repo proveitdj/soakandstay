@@ -1,0 +1,3048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soak &amp; Stay — Hot Tub Getaways UK</title>
+  <link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />
+<link rel="apple-touch-icon" href="./icon.svg" />
+<meta name="theme-color" content="#1B4332" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Soak & Stay" />
+  <!-- Google Fonts: Playfair Display (headings) + Inter (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <!-- Leaflet.js CSS for Interactive Map View -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    /* =====================================================================
+       DESIGN SYSTEM TOKENS — Boutique UK Countryside Retreat
+    ===================================================================== */
+    :root {
+      --bg: #FAF8F5;
+      --card: #FFFFFF;
+      --surface-soft: #F3EFE9;
+      --border: #E8E2D9;
+      --border-strong: #DCD4C7;
+      --primary: #1B4332;
+      --primary-hover: #143326;
+      --accent: #C17C54;
+      --accent-soft: #F7EDE6;
+      --text: #1C1917;
+      --muted: #6B655E;
+      --heart: #D9485F;
+      --star: #D49A2A;
+      --font-serif: "Playfair Display", Georgia, serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 8px rgba(28, 25, 23, 0.06);
+      --shadow-md: 0 10px 28px rgba(28, 25, 23, 0.09);
+      --shadow-lg: 0 20px 48px rgba(28, 25, 23, 0.16);
+      --header-h-desktop: 64px;
+      --header-h-mobile: 54px;
+      --bottom-bar-h: 64px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: var(--font-sans);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       BUTTONS
+    ===================================================================== */
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 0.875rem;
+      padding: 0.6rem 1.15rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      font-weight: 600;
+      font-size: 0.84rem;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-soft);
+      border-color: #C9BFAE;
+    }
+
+    .btn-outline.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--heart);
+      font-weight: 600;
+      font-size: 0.78rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .btn-danger-ghost:hover {
+      background: #FCECEF;
+    }
+
+    .btn-compact {
+      font-size: 0.78rem;
+      padding: 0.42rem 0.85rem;
+    }
+
+    /* =====================================================================
+       HEADER (Desktop 64px single row | Mobile 54px slim top bar)
+    ===================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: var(--header-h-desktop);
+      background: rgba(250, 248, 245, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 1.25rem;
+    }
+
+    .header-inner {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-decoration: none;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FAF8F5;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-text {
+      font-family: var(--font-serif);
+      font-size: 1.28rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .brand-text span {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    /* Desktop centered pill tabs */
+    .desktop-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 0.25rem;
+      border-radius: 999px;
+    }
+
+    .desktop-tab {
+      padding: 0.42rem 1rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .desktop-tab:hover {
+      color: var(--text);
+    }
+
+    .desktop-tab.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 0.35rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .desktop-tab.active .count-pill {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .profile-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.25rem 0.75rem 0.25rem 0.28rem;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .profile-pill:hover {
+      border-color: var(--primary);
+    }
+
+    .avatar-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      background: var(--surface-soft);
+    }
+
+    /* Mobile Fixed Frosted Bottom Tab Bar */
+    .mobile-bottom-bar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--bottom-bar-h);
+      z-index: 60;
+      background: rgba(250, 248, 245, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 0 0.5rem env(safe-area-inset-bottom, 0px);
+      align-items: center;
+      justify-content: space-around;
+    }
+
+    .mobile-tab-btn {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      position: relative;
+    }
+
+    .mobile-tab-btn.active {
+      color: var(--primary);
+    }
+
+    .mobile-tab-icon-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-badge {
+      position: absolute;
+      top: -5px;
+      right: -11px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 0.62rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--bg);
+    }
+
+    /* =====================================================================
+       LOGIN VIEW (Split Layout)
+    ===================================================================== */
+    .login-view {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      background: var(--bg);
+    }
+
+    .login-hero {
+      position: relative;
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #FAF8F5;
+      background:
+        linear-gradient(160deg, rgba(20, 51, 38, 0.86) 0%, rgba(27, 67, 50, 0.72) 55%, rgba(28, 25, 23, 0.82) 100%),
+        url("https://images.unsplash.com/photo-1542718610-a1d656d1884c?auto=format&fit=crop&w=1400&q=80") center/cover no-repeat;
+    }
+
+    .login-hero-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .login-hero-brand .brand-mark {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .login-hero-brand .brand-text {
+      color: #FAF8F5;
+      font-size: 1.5rem;
+    }
+
+    .login-hero-copy {
+      max-width: 520px;
+      margin: 2rem 0;
+    }
+
+    .login-eyebrow {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #F0C4A5;
+      margin-bottom: 0.75rem;
+    }
+
+    .login-hero-copy h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4vw, 3.25rem);
+      line-height: 1.1;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .login-hero-copy p {
+      font-size: 1rem;
+      color: rgba(250, 248, 245, 0.88);
+      line-height: 1.65;
+    }
+
+    .login-trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      font-size: 0.82rem;
+      color: rgba(250, 248, 245, 0.86);
+      font-weight: 500;
+    }
+
+    .login-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.25rem 1.5rem;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .login-card h2 {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      margin-bottom: 0.35rem;
+      color: var(--text);
+    }
+
+    .login-card .subtitle {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 1.4rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 0.92rem;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.12);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .divider-text {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1.1rem 0;
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .divider-text::before,
+    .divider-text::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .demo-btn {
+      width: 100%;
+      padding: 0.65rem 1rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--primary);
+      border: 1px solid rgba(193, 124, 84, 0.35);
+      font-weight: 600;
+      font-size: 0.84rem;
+    }
+
+    .demo-btn:hover {
+      background: #F0DFD3;
+    }
+
+    /* =====================================================================
+       MAIN APP CONTAINER
+    ===================================================================== */
+    .app-main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .toolbar-heading h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.15;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+
+    .toolbar-heading p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 620px;
+    }
+
+    .catalog-note {
+      display: inline-block;
+      margin-top: 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    /* High-Contrast Segmented List View | Map View Toggle */
+    .view-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 0.25rem;
+      gap: 0.2rem;
+    }
+
+    .view-toggle-btn {
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: transparent;
+      color: #1C1917;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+
+    .view-toggle-btn:hover {
+      background: rgba(27, 67, 50, 0.08);
+    }
+
+    .view-toggle-btn.active {
+      background: #1B4332;
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =====================================================================
+       FILTERS PANEL (Inline Pill Search Bar + Scrollable Filter Pill Rows)
+    ===================================================================== */
+    .filters-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .filter-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    /* Inline Magnifying Glass SVG Search Bar */
+    .search-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #FFFFFF;
+      border: 1px solid #E2DBD0;
+      border-radius: 999px;
+      padding: 0.6rem 1rem;
+      flex: 1 1 280px;
+      max-width: 480px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .search-pill:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.1);
+    }
+
+    .search-pill svg {
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .search-pill input {
+      border: none;
+      background: transparent;
+      width: 100%;
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-pill input::placeholder {
+      color: #9A938A;
+    }
+
+    .results-count {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .filter-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      min-width: 68px;
+      flex-shrink: 0;
+    }
+
+    .pill-scroll {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 2px;
+      width: 100%;
+    }
+
+    .pill-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      padding: 0.4rem 0.88rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.79rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .filter-pill:hover {
+      background: var(--surface-soft);
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .quick-filters-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .quick-selects {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .quick-select {
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* =====================================================================
+       INTERACTIVE LEAFLET MAP
+    ===================================================================== */
+    .map-container-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 1.5rem;
+    }
+
+    #stays-map {
+      width: 100%;
+      height: 520px;
+      z-index: 1;
+    }
+
+    .price-marker-pin {
+      background: #1B4332;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.28rem 0.6rem;
+      border-radius: 999px;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 4px 12px rgba(27, 67, 50, 0.35);
+      white-space: nowrap;
+      text-align: center;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .price-marker-pin:hover {
+      background: var(--accent);
+      transform: scale(1.1);
+    }
+
+    .leaflet-popup-content-wrapper {
+      border-radius: 16px !important;
+      padding: 0 !important;
+      overflow: hidden;
+      box-shadow: 0 14px 32px rgba(20, 32, 26, 0.2) !important;
+      border: 1px solid var(--border);
+    }
+
+    .leaflet-popup-content {
+      margin: 0 !important;
+      width: 245px !important;
+      font-family: var(--font-sans) !important;
+    }
+
+    .map-popup-card img {
+      width: 100%;
+      height: 118px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .map-popup-body {
+      padding: 0.75rem 0.9rem 0.85rem;
+    }
+
+    .map-popup-meta {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    .map-popup-title {
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0.2rem 0;
+      line-height: 1.25;
+    }
+
+    .map-popup-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .map-popup-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .map-popup-price {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .map-popup-price span {
+      font-weight: 400;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .map-popup-btn {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 0.34rem 0.75rem;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .map-popup-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    /* =====================================================================
+       LISTING GRID & CARDS (16/10 Aspect Ratio, Gradient Scrim, Clean Footer)
+    ===================================================================== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.35rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: var(--surface-soft);
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .card:hover .card-media img {
+      transform: scale(1.04);
+    }
+
+    .card-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(28, 25, 23, 0.22) 0%, transparent 40%, rgba(28, 25, 23, 0.48) 100%);
+      pointer-events: none;
+    }
+
+    .badge-tub {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--primary);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.26rem 0.65rem;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .badge-picked {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 2;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .save-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .save-btn.saved {
+      color: var(--heart);
+    }
+
+    .card-body {
+      padding: 1rem 1.1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .card-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .card-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .card-rating .star {
+      color: var(--star);
+    }
+
+    .card-rating .rev {
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 1.14rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+
+    .card-desc {
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 0.65rem;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.32rem;
+    }
+
+    .attr-tag {
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--muted);
+    }
+
+    .card-rating-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 0;
+      border-top: 1px dashed var(--border);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .star-picker {
+      display: inline-flex;
+      gap: 0.12rem;
+    }
+
+    .star-btn {
+      font-size: 1rem;
+      color: #D5CEC4;
+      padding: 0 1px;
+      line-height: 1;
+    }
+
+    .star-btn.filled {
+      color: var(--star);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .price {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .price span {
+      font-size: 0.76rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .card-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* =====================================================================
+       PAST STAYS STATS & JOURNAL CARDS
+    ===================================================================== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-value {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .journal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.15rem;
+    }
+
+    .journal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.2rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .journal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .journal-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .journal-title {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      color: var(--text);
+      margin-top: 0.1rem;
+    }
+
+    .journal-notes {
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--border);
+    }
+
+    .journal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .journal-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .journal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border);
+      gap: 0.5rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 3.5rem 1.5rem;
+      text-align: center;
+      max-width: 540px;
+      margin: 1rem auto;
+    }
+
+    .empty-state h3 {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .empty-state p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+    }
+
+    /* =====================================================================
+       MODALS
+    ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(28, 25, 23, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal-header h3 {
+      font-family: var(--font-serif);
+      font-size: 1.38rem;
+      color: var(--text);
+    }
+
+    .modal-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .price-breakdown {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      margin: 1rem 0;
+      font-size: 0.86rem;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.25rem 0;
+      color: var(--muted);
+    }
+
+    .breakdown-total {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 0.6rem;
+      margin-top: 0.45rem;
+      border-top: 1px solid var(--border-strong);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.55rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .ref-pill {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin: 0.5rem 0 1rem;
+    }
+
+    .affiliate-link {
+      display: inline-block;
+      margin-top: 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .affiliate-link:hover {
+      text-decoration: underline;
+    }
+
+    /* =====================================================================
+       TOAST NOTIFICATION
+    ===================================================================== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 200;
+      background: var(--text);
+      color: #FFFFFF;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.68rem 1.25rem;
+      border-radius: 999px;
+      box-shadow: var(--shadow-lg);
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS
+    ===================================================================== */
+    @media (max-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .login-view {
+        grid-template-columns: 1fr;
+      }
+      .login-hero {
+        padding: 1.75rem 1.25rem;
+      }
+      .login-hero-copy {
+        margin: 1.5rem 0 1rem;
+      }
+      .login-panel {
+        padding: 1.25rem 1rem 2.5rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .app-header {
+        height: var(--header-h-mobile);
+        padding: 0 0.9rem;
+      }
+      .desktop-nav {
+        display: none;
+      }
+      .profile-pill-name {
+        display: none;
+      }
+      .profile-pill {
+        padding: 0.2rem;
+      }
+      .mobile-bottom-bar {
+        display: flex;
+      }
+      .app-main {
+        padding: 1rem 0.9rem calc(var(--bottom-bar-h) + 1.75rem);
+      }
+      .filter-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+      }
+      .search-pill {
+        max-width: 100%;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .journal-grid {
+        grid-template-columns: 1fr;
+      }
+      #stays-map {
+        height: 410px;
+      }
+      .toast {
+        bottom: calc(var(--bottom-bar-h) + 14px);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .toolbar-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       VIEW 1: SPLIT-LAYOUT LOGIN SCREEN
+  ===================================================================== -->
+  <section id="login-view" class="login-view">
+    <div class="login-hero">
+      <div class="login-hero-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 14c0-2 2-3 2-5s-2-3-2-5" />
+            <path d="M12 14c0-2 2-3 2-5s-2-3-2-5" />
+            <path d="M16 14c0-2 2-3 2-5s-2-3-2-5" />
+            <path d="M4 18h16v1a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-1z" />
+          </svg>
+        </span>
+        <span class="brand-text">Soak <span>&amp;</span> Stay</span>
+      </div>
+
+      <div class="login-hero-copy">
+        <span class="login-eyebrow">UK Hot Tub Directory</span>
+        <h1>100+ stays. Endless ways to unwind.</h1>
+        <p>Discover lakeside caravans, over-water lodges, coastal cottages, canopy treehouses, shepherd's huts, and stone barns — all with a private hot tub.</p>
+      </div>
+
+      <div class="login-trust-strip">
+        <span>✓ Curated UK Escapes</span>
+        <span>✓ Save &amp; Rate Favourites</span>
+        <span>✓ Interactive Map View</span>
+      </div>
+    </div>
+
+    <div class="login-panel">
+      <div class="login-card">
+        <h2>Welcome back</h2>
+        <p class="subtitle">Personalise your UK hot tub getaway feed, wishlist, and stay journal.</p>
+
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="login-name">Your Name</label>
+            <input type="text" id="login-name" class="form-control" placeholder="e.g. Alex" required />
+          </div>
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" class="form-control" placeholder="alex@example.co.uk" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="login-region">Home Base Region</label>
+              <select id="login-region" class="form-control">
+                <option value="South West">South West</option>
+                <option value="Wales">Wales</option>
+                <option value="Lake District">Lake District</option>
+                <option value="Scotland">Scotland</option>
+                <option value="Yorkshire &amp; North">Yorkshire &amp; North</option>
+                <option value="East Coast">East Coast</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="login-vibe">Favourite Vibe</label>
+              <select id="login-vibe" class="form-control">
+                <option value="Lakeside Caravans">Lakeside Caravans</option>
+                <option value="Cabins &amp; Lodges">Cabins &amp; Lodges</option>
+                <option value="Pods &amp; Huts">Pods &amp; Huts</option>
+                <option value="Barns &amp; Cottages">Barns &amp; Cottages</option>
+                <option value="Unique &amp; Coastal">Unique &amp; Coastal</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%; margin-top: 0.4rem;">Sign In &amp; Explore</button>
+        </form>
+
+        <div class="divider-text">or</div>
+
+        <button type="button" class="demo-btn" onclick="loginDemoProfile()">
+          ✨ Try Demo Profile (Alex • South West)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 2: AUTHENTICATED APP SHELL
+  ===================================================================== -->
+  <div id="app-shell" class="hidden">
+    <!-- Sticky Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand" onclick="switchTab('explore')" role="button" tabindex="0" aria-label="Go to Explore">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 14c0-2 2-3 2-5s-2-3-2-5" />
+              <path d="M12 14c0-2 2-3 2-5s-2-3-2-5" />
+              <path d="M16 14c0-2 2-3 2-5s-2-3-2-5" />
+              <path d="M4 18h16v1a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-1z" />
+            </svg>
+          </span>
+          <span class="brand-text">Soak <span>&amp;</span> Stay</span>
+        </div>
+
+        <!-- Centered Desktop Pill Navigation -->
+        <nav class="desktop-nav" aria-label="Primary">
+          <button id="dtab-explore" class="desktop-tab active" onclick="switchTab('explore')">Explore</button>
+          <button id="dtab-saved" class="desktop-tab" onclick="switchTab('saved')">
+            Saved <span id="dcount-saved" class="count-pill">0</span>
+          </button>
+          <button id="dtab-past" class="desktop-tab" onclick="switchTab('past')">
+            Past Stays <span id="dcount-past" class="count-pill">0</span>
+          </button>
+        </nav>
+
+        <!-- Profile & Logout -->
+        <div class="header-actions">
+          <button class="profile-pill" onclick="openProfileModal()" title="Profile & Preferences">
+            <span id="header-avatar" class="avatar-circle">A</span>
+            <span id="header-name" class="profile-pill-name">Alex</span>
+          </button>
+          <button class="icon-btn" onclick="logout()" title="Log out" aria-label="Log out">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="toolbar-heading">
+          <h1 id="view-title">UK Hot Tub Getaways</h1>
+          <p id="view-subtitle">Lakeside caravans, over-water lodges, coastal cottages, pods, cabins, treehouses, huts, and barns.</p>
+          <span id="catalog-note" class="catalog-note">Explore 100+ Destinations • 15 featured stays</span>
+        </div>
+
+        <div class="toolbar-actions">
+          <div id="view-mode-toggle" class="view-toggle" role="group" aria-label="List or Map view">
+            <button id="btn-list-view" class="view-toggle-btn active" onclick="setViewMode('list')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6" />
+                <line x1="8" y1="12" x2="21" y2="12" />
+                <line x1="8" y1="18" x2="21" y2="18" />
+                <line x1="3" y1="6" x2="3.01" y2="6" />
+                <line x1="3" y1="12" x2="3.01" y2="12" />
+                <line x1="3" y1="18" x2="3.01" y2="18" />
+              </svg>
+              List View
+            </button>
+            <button id="btn-map-view" class="view-toggle-btn" onclick="setViewMode('map')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+                <line x1="8" y1="2" x2="8" y2="18" />
+                <line x1="16" y1="6" x2="16" y2="22" />
+              </svg>
+              Map View
+            </button>
+          </div>
+
+          <button id="log-custom-stay-btn" class="btn-primary btn-compact hidden" onclick="openPastStayModal()">
+            + Log Custom Past Stay
+          </button>
+        </div>
+      </div>
+
+      <!-- Explore Filters Panel -->
+      <section id="filters-panel" class="filters-panel">
+        <div class="filter-top-row">
+          <div class="search-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="text"
+              id="search-input"
+              placeholder="Search caravan, lake, treehouse, region..."
+              oninput="handleSearch(this.value)"
+            />
+          </div>
+          <div id="results-count" class="results-count">Showing 15 of 15 featured stays</div>
+        </div>
+
+        <div class="filter-row">
+          <span class="filter-label">Stay Type</span>
+          <div class="pill-scroll" id="type-filters">
+            <button class="filter-pill active" onclick="filterType('All', this)">All Stays</button>
+            <button class="filter-pill" onclick="filterType('Lakeside Caravans', this)">Lakeside Caravans</button>
+            <button class="filter-pill" onclick="filterType('Cabins & Lodges', this)">Cabins &amp; Lodges</button>
+            <button class="filter-pill" onclick="filterType('Pods & Huts', this)">Pods &amp; Huts</button>
+            <button class="filter-pill" onclick="filterType('Barns & Cottages', this)">Barns &amp; Cottages</button>
+            <button class="filter-pill" onclick="filterType('Unique & Coastal', this)">Unique &amp; Coastal</button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <span class="filter-label">Region</span>
+          <div class="pill-scroll" id="region-filters">
+            <button class="filter-pill active" onclick="filterRegion('All', this)">All Regions</button>
+            <button class="filter-pill" onclick="filterRegion('South West', this)">South West</button>
+            <button class="filter-pill" onclick="filterRegion('Wales', this)">Wales</button>
+            <button class="filter-pill" onclick="filterRegion('Lake District', this)">Lake District</button>
+            <button class="filter-pill" onclick="filterRegion('Scotland', this)">Scotland</button>
+            <button class="filter-pill" onclick="filterRegion('Yorkshire & North', this)">Yorkshire &amp; North</button>
+            <button class="filter-pill" onclick="filterRegion('East Coast', this)">East Coast</button>
+          </div>
+        </div>
+
+        <div class="quick-filters-row">
+          <div class="pill-scroll" style="width: auto;">
+            <button type="button" id="toggle-dog" class="filter-pill" onclick="toggleQuickFilter('dog')">🐾 Dog-Friendly</button>
+            <button type="button" id="toggle-wood" class="filter-pill" onclick="toggleQuickFilter('wood')">🔥 Wood-Fired</button>
+            <button type="button" id="toggle-electric" class="filter-pill" onclick="toggleQuickFilter('electric')">⚡ Electric</button>
+          </div>
+          <div class="quick-selects">
+            <select id="filter-sleeps" class="quick-select" onchange="applySelectFilters()" aria-label="Filter by guests">
+              <option value="0">Guests: Any</option>
+              <option value="2">Sleeps 2+</option>
+              <option value="4">Sleeps 4+</option>
+              <option value="6">Sleeps 6+</option>
+            </select>
+            <select id="filter-price" class="quick-select" onchange="applySelectFilters()" aria-label="Filter by max price">
+              <option value="0">Max Price: Any</option>
+              <option value="160">Under £160</option>
+              <option value="200">Under £200</option>
+              <option value="250">Under £250</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Past Stays Summary Stats -->
+      <section id="past-stats-bar" class="stats-grid hidden"></section>
+
+      <!-- Interactive Map View -->
+      <section id="map-view-wrap" class="map-container-wrap hidden">
+        <div id="stays-map"></div>
+      </section>
+
+      <!-- Listings Grid -->
+      <section id="listings-grid" class="grid"></section>
+
+      <!-- Past Stays Journal Grid -->
+      <section id="journal-grid" class="journal-grid hidden"></section>
+
+      <!-- Empty State -->
+      <section id="empty-state" class="empty-state hidden">
+        <h3 id="empty-title">Nothing here yet</h3>
+        <p id="empty-desc">Try adjusting your filters or explore more UK hot tub escapes.</p>
+        <button id="empty-cta" class="btn-primary">Explore Getaways</button>
+      </section>
+    </main>
+
+    <!-- Fixed Frosted Mobile Bottom Tab Bar -->
+    <nav class="mobile-bottom-bar" aria-label="Mobile Navigation">
+      <button id="mtab-explore" class="mobile-tab-btn active" onclick="switchTab('explore')">
+        <span class="mobile-tab-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </span>
+        <span>Explore</span>
+      </button>
+
+      <button id="mtab-saved" class="mobile-tab-btn" onclick="switchTab('saved')">
+        <span class="mobile-tab-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+          </svg>
+          <span id="mcount-saved" class="mobile-badge">0</span>
+        </span>
+        <span>Saved</span>
+      </button>
+
+      <button id="mtab-past" class="mobile-tab-btn" onclick="switchTab('past')">
+        <span class="mobile-tab-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+          <span id="mcount-past" class="mobile-badge">0</span>
+        </span>
+        <span>Past Stays</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 1: PROFILE & PREFERENCES
+  ===================================================================== -->
+  <div id="profile-modal" class="modal-backdrop hidden" onclick="handleBackdropClick(event, 'profile-modal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h3>Profile &amp; Preferences</h3>
+          <p class="modal-meta">Update your home region and vibe for personalised picks.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('profile-modal')" aria-label="Close">✕</button>
+      </div>
+
+      <div class="price-breakdown" id="profile-stats-summary"></div>
+
+      <form onsubmit="saveProfile(event)">
+        <div class="form-group">
+          <label for="prof-name">Name</label>
+          <input type="text" id="prof-name" class="form-control" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prof-region">Home Base Region</label>
+            <select id="prof-region" class="form-control">
+              <option value="South West">South West</option>
+              <option value="Wales">Wales</option>
+              <option value="Lake District">Lake District</option>
+              <option value="Scotland">Scotland</option>
+              <option value="Yorkshire &amp; North">Yorkshire &amp; North</option>
+              <option value="East Coast">East Coast</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prof-vibe">Favourite Vibe</label>
+            <select id="prof-vibe" class="form-control">
+              <option value="Lakeside Caravans">Lakeside Caravans</option>
+              <option value="Cabins &amp; Lodges">Cabins &amp; Lodges</option>
+              <option value="Pods &amp; Huts">Pods &amp; Huts</option>
+              <option value="Barns &amp; Cottages">Barns &amp; Cottages</option>
+              <option value="Unique &amp; Coastal">Unique &amp; Coastal</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" onclick="closeModal('profile-modal')">Cancel</button>
+          <button type="submit" class="btn-primary">Save Preferences</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: ITEMIZED BOOKING MODAL
+  ===================================================================== -->
+  <div id="booking-modal" class="modal-backdrop hidden" onclick="handleBackdropClick(event, 'booking-modal')">
+    <div class="modal-box">
+      <div id="booking-form-view">
+        <div class="modal-header">
+          <div>
+            <h3 id="modal-title">Book Your Stay</h3>
+            <p id="modal-meta" class="modal-meta"></p>
+          </div>
+          <button class="icon-btn" onclick="closeModal('booking-modal')" aria-label="Close">✕</button>
+        </div>
+
+        <form onsubmit="confirmBooking(event)">
+          <div class="form-group">
+            <label for="checkin-date">Check-in Date</label>
+            <input type="date" id="checkin-date" class="form-control" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="nights-select">Nights</label>
+              <select id="nights-select" class="form-control" onchange="updateBookingTotal()">
+                <option value="1">1 night</option>
+                <option value="2" selected>2 nights</option>
+                <option value="3">3 nights</option>
+                <option value="4">4 nights</option>
+                <option value="7">7 nights</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="guest-count">Guests</label>
+              <select id="guest-count" class="form-control">
+                <option value="1">1 guest</option>
+                <option value="2" selected>2 guests</option>
+                <option value="4">4 guests</option>
+                <option value="6">6 guests</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="price-breakdown">
+            <div class="breakdown-row">
+              <span id="breakdown-nights-label">£185 × 2 nights</span>
+              <span id="breakdown-subtotal">£370</span>
+            </div>
+            <div class="breakdown-row">
+              <span>Cleaning &amp; spa prep fee</span>
+              <span>£35</span>
+            </div>
+            <div class="breakdown-total">
+              <span>Total</span>
+              <span id="breakdown-total">£405</span>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-outline" onclick="closeModal('booking-modal')">Cancel</button>
+            <button type="submit" class="btn-primary">Confirm Booking</button>
+          </div>
+          <div style="text-align: center;">
+            <a id="modal-affiliate-link" class="affiliate-link" href="#" target="_blank" rel="noopener noreferrer">
+              Or view partner / direct booking site ↗
+            </a>
+          </div>
+        </form>
+      </div>
+
+      <div id="booking-success-view" class="hidden" style="text-align: center; padding: 0.75rem 0;">
+        <div style="font-size: 2.2rem; margin-bottom: 0.4rem;">♨️</div>
+        <h3 style="font-family: var(--font-serif); font-size: 1.5rem;">Booking Confirmed</h3>
+        <p id="confirm-summary" class="modal-meta" style="margin-top: 0.35rem;"></p>
+        <div id="confirm-ref" class="ref-pill">SS-2026-0000</div>
+        <div class="modal-actions" style="justify-content: center;">
+          <button type="button" class="btn-outline" onclick="addConfirmedToPastStays()">Add to Past Stays &amp; Rate Later</button>
+          <button type="button" class="btn-primary" onclick="closeModal('booking-modal')">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: LOG CUSTOM PAST STAY
+  ===================================================================== -->
+  <div id="past-stay-modal" class="modal-backdrop hidden" onclick="handleBackdropClick(event, 'past-stay-modal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h3 id="past-modal-heading">Log a Past Stay</h3>
+          <p class="modal-meta">Save your rating, favourite highlights, and private notes.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('past-stay-modal')" aria-label="Close">✕</button>
+      </div>
+
+      <form onsubmit="savePastStay(event)">
+        <div class="form-group">
+          <label for="past-title">Getaway Name</label>
+          <input type="text" id="past-title" class="form-control" placeholder="e.g. Windermere Forest Hideaway" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="past-region">Region</label>
+            <select id="past-region" class="form-control">
+              <option value="South West">South West</option>
+              <option value="Wales">Wales</option>
+              <option value="Lake District">Lake District</option>
+              <option value="Scotland">Scotland</option>
+              <option value="Yorkshire &amp; North">Yorkshire &amp; North</option>
+              <option value="East Coast">East Coast</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="past-date">Date Visited</label>
+            <input type="date" id="past-date" class="form-control" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="past-nights">Nights Stayed</label>
+            <input type="number" id="past-nights" class="form-control" min="1" max="30" value="2" required />
+          </div>
+          <div class="form-group">
+            <label>Your Rating</label>
+            <div id="past-modal-stars" class="star-picker" style="padding: 0.55rem 0;"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="past-tags">Highlight Tags (comma-separated)</label>
+          <input type="text" id="past-tags" class="form-control" placeholder="e.g. Stargazing, Dog-friendly, Quiet" />
+        </div>
+        <div class="form-group">
+          <label for="past-notes">Private Notes</label>
+          <textarea id="past-notes" class="form-control" rows="3" placeholder="What did you love? Any tips for returning?"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" onclick="closeModal('past-stay-modal')">Cancel</button>
+          <button type="submit" class="btn-primary">Save to Journal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Leaflet.js Script -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    /* =====================================================================
+       INLINE SVG FALLBACK GENERATOR (never shows broken image icons)
+    ===================================================================== */
+    function createFallbackSvg(title, c1, c2) {
+      const safe = String(title).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/>
+        </linearGradient></defs>
+        <rect width="800" height="500" fill="url(#g)"/>
+        <text x="50%" y="50%" fill="#FAF8F5" font-family="Georgia,serif" font-size="28" text-anchor="middle" dy=".35em">${safe}</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    /* =====================================================================
+       15 DIVERSE UK HOT TUB DESTINATIONS
+    ===================================================================== */
+    const STAYS_CATALOG = [
+      {
+        id: 1,
+        title: "Blackdown Hills Cedar Lodge",
+        region: "South West",
+        location: "Somerset",
+        stayType: "Cabins & Lodges",
+        tubType: "Wood-Fired Hot Tub",
+        tubCategory: "wood",
+        dogFriendly: true,
+        sleeps: 4,
+        price: 185,
+        rating: 4.9,
+        reviewCount: 128,
+        lat: 50.928,
+        lng: -3.194,
+        affiliateUrl: "https://www.hoseasons.co.uk/",
+        desc: "Secluded timber cabin overlooking rolling Somerset valleys with a private cedar wood-fired tub.",
+        img: "https://images.unsplash.com/photo-1587061949409-02df41d5e562?auto=format&fit=crop&w=900&q=80",
+        fallback: ["#1B4332", "#143326"]
+      },
+      {
+        id: 2,
+        title: "Snowdonia Stargazer Pod",
+        region: "Wales",
+        location: "Gwynedd",
+        stayType: "Pods & Huts",
+        tubType: "Electric Hydro-Spa",
+        tubCategory: "electric",
+        dogFriendly: false,
+        sleeps: 2,
+        price: 150,
+        rating: 4.8,
+        reviewCount: 94,
+        lat: 52.905,
+        lng: -3.998,
+        affiliateUrl: "https://www.sykescottages.co.uk/",
+        desc: "Luxury glamping pod with panoramic mountain views and a sunken 4-person hydrotherapy tub.",
+        img: "https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?auto=format&fit=crop&w=900&q=80",
+        fallback: ["#2D4A3E", "#C17C54"]
+      },
+      {
+        id: 3,
+        title: "Windermere Forest Hideaway",
+        region: "Lake District",
+        location: "Cumbria",
+        stayType: "Cabins & Lodges",
+        tubType: "Covered Deck Hot Tub",
+        tubCategory: "electric",
+        dogFriendly: true,
+        sleeps: 4,
+        price: 240,
+        rating: 4.9,
+        reviewCount: 162,
+        lat: 54.379,
+        lng: -2.906,
+        affiliateUrl: "https://www.hoseasons.co.uk/",
+        desc: "Modern A-frame cabin tucked into ancient woodland, complete with all-weather covered spa deck.",
+        img: "https://images.unsplash.com/photo-1542718610-a1d656d1884c?auto=format&fit=crop&w=900&q=80",
+        fallback: ["#1B4332", "#3A5A40"]
+      },
+      {
+        id: 4,
+        title: "Loch Tay Waterfront Cabin",
+        region: "Scotland",
+        location: "Perthshire",
+        stayType: "Cabins & Lodges",
+        tubType: "Loch-View Hot Tub",
+        tubCategory: "wood",
+        dogFriendly: true,
+        sleeps: 4,
+        price: 210,
+        rating: 4.9,
+        reviewCount: 141,
+        lat: 56.516,
+        lng: -4.165,
+        affiliateUrl: "https://www.cottages.com/",
+        desc: "Wake up to misty loch views and soak under dark Scottish skies right from your private jetty.",
+        img: "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=900&q=80",
+        fallback: ["#264653", "#1B4332"]
+      },
+      {
+        id: 5,
+        title: "Exmoor Shepherd's Hut",
+        region: "South West",
+        location: "Devon",
+        stayType: "Pods & Huts",
+        tubType: "Copper Roll-Top & Tub",
+        tubCategory: "wood",
+        dogFriendly: false,
+        sleeps: 2,
+        price: 165,
+        rating: 4.7,
+        reviewCount: 83,
+        lat: 51.142,
+        lng: -3.655,
+        affiliateUrl: "https://www.canopyandstars.co.uk/",
+        desc: "Cosy off-grid shepherd's hut on the edge of Exmoor National Park with a private orchard spa.",
+        img: "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=900&q=80",
+        fallback: ["#9C6644", "#1B4332"]
+      },
+      {
+        id: 6,
+        title: "Brecon Beacons Barn Conversion",
+        region: "Wales",
+        location: "Powys",
+        stayType: "Barns & Cottages",
+        tubType: "Private Courtyard Spa",
+        tubCategory: "electric",
+        dogFriendly: true,
+        sleeps: 6,
+        price: 225,
+        rating: 4.8,
+        reviewCount: 112,
+        lat: 51.883,
+        lng: -3.436,
+        affiliateUrl: "https://www.sykescottages.co.uk/",
+        desc: "Restored 18th-century stone barn featuring exposed beams, log burner, and walled garden hot tub.",
+        img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80",
+        fallback: ["#4A4E4D", "#1B4332"]
+      },
+      {
+        id: 7,
+        title: "Cotswolds Water Park Lakeside Caravan",
+        region: "South West",
+        location: "Gloucestershire",
+        stayType: "Lakeside Caravans",
+        tubType: "Decked Lake-View Tub",
+        tubCategory: "electric",
+        dogFriendly: true,
+        sleeps: 6,
+        price: 145,
+        rating: 4.8,
+        reviewCount: 109,
+        lat: 51.662,
+        lng: -1.946,
+        affiliateUrl: "https://www.hoseasons.co.uk/",
+        desc: "Luxury static caravan perched right over a tranquil lake with wrap-around decking and a sunken hot tub.",
+        img: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=80",
+        fallback: ["#1B4332", "#2A9D8F"]
+      },
+      {
+        id: 8,
+        title: "Ullswater Over-Water Caravan",
+        region: "Lake District",
+        location: "Cumbria",
+        stayType: "Lakeside Caravans",
+        tubType: "Private Jetty Hot Tub",
+        tubCategory: "electric",
+        dogFriendly: true,
+        sleeps: 4,
+        price: 175,
+        rating: 4.9,
+        reviewCount: 134,
+        lat: 54.576,
+        lng: -2.909,
+        affiliateUrl: "https://www.hoseasons.co.uk/",
+        desc: "Elevated lakeside static caravan with floor-to-ceiling water views, fishing platform, and bubbling tub.",
+        img: "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=900&q=80",
+        fallback: ["#264653", "#C17C54"]
+      },
+      {
+        id: 9,
+        title: "Whitby Clifftop Coastal Caravan",
+        region: "Yorkshire & North",
+        location: "North Yorkshire",
+        stayType: "Unique & Coastal",
+        tubType: "Sea-Breeze Spa Deck",
+        tubCategory: "electric",
+        dogFriendly: true,
+        sleeps: 4,
+        price: 140,
+        rating: 4.6,
+        reviewCount: 77,
+        lat: 54.487,
+        lng: -0.613,
+        affiliateUrl: "https://www.parkdeanresorts.co.uk/",
+        desc: "Modern coastal holiday home with panoramic North Sea views, private sheltered veranda, and hot tub.",
+        img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+        fallback: ["#1D3557", "#1B4332"]
+      },
+      {
+        id: 10,
+        title: "Norfolk Broads Over-Water Lodge",
+        region: "East Coast",
+        location: "Norfolk",
+        stayType: "Lakeside Caravans",
+        tubType: "Canal-Side Hot Tub",
+        tubCategory: "electric",
+        dogFriendly: true,
+        sleeps: 4,
+        price: 195,
+        rating: 4.8,
+        reviewCount: 98,
+        lat: 52.711,
+        lng: 1.491,
+        affiliateUrl: "https://www.hoseasons.co.uk/",
+        desc: "Peaceful waterside lodge with direct mooring access, glass-balustrade decking, and twilight-lit spa.",
+        img: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80",
+        fallback: ["#1B4332", "#457B9D"]
+      },
+      {
+        id: 11,
+        title: "Northumberland Canopy Treehouse",
+        region: "Yorkshire & North",
+        location: "Northumberland",
+        stayType: "Unique & Coastal",
+        tubType: "Elevated Treetop Tub",
+        tubCategory: "wood",
+        dogFriendly: false,
+        sleeps: 2,
+        price: 265,
+        rating: 5.0,
+        reviewCount: 64,
+        lat: 55.284,
+        lng: -1.897,
+        affiliateUrl: "https://www.canopyandstars.co.uk/",
+        desc: "Handcrafted woodland treehouse suspended among mature pines with a private balcony hot tub.",
+        img: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=900&q=80",
+        fallback: ["#2D6A4F", "#1B4332"]
+      },
+      {
+        id: 12,
+        title: "Suffolk Coast Fisherman's Cottage",
+        region: "East Coast",
+        location: "Suffolk",
+        stayType: "Barns & Cottages",
+        tubType: "Walled Garden Spa",
+        tubCategory: "electric",
+        dogFriendly: true,
+        sleeps: 4,
+        price: 205,
+        rating: 4.7,
+        reviewCount: 89,
+        lat: 52.326,
+        lng: 1.678,
+        affiliateUrl: "https://www.cottages.com/",
+        desc: "Characterful flint cottage minutes from the beach, complete with wood-burning stove and garden hot tub.",
+        img: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=900&q=80",
+        fallback: ["#C17C54", "#1B4332"]
+      },
+      {
+        id: 13,
+        title: "Cornwall Cliffside Eco-Pod",
+        region: "South West",
+        location: "Cornwall",
+        stayType: "Pods & Huts",
+        tubType: "Wood-Fired Sea Tub",
+        tubCategory: "wood",
+        dogFriendly: true,
+        sleeps: 2,
+        price: 170,
+        rating: 4.9,
+        reviewCount: 105,
+        lat: 50.415,
+        lng: -5.083,
+        affiliateUrl: "https://www.canopyandstars.co.uk/",
+        desc: "Wildflower meadow pod above the Atlantic coast with a crackling cedar tub and outdoor rain shower.",
+        img: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=900&q=80",
+        fallback: ["#1B4332", "#C17C54"]
+      },
+      {
+        id: 14,
+        title: "Yorkshire Dales Stone Barn",
+        region: "Yorkshire & North",
+        location: "North Yorkshire",
+        stayType: "Barns & Cottages",
+        tubType: "Wood-Fired Barn Tub",
+        tubCategory: "wood",
+        dogFriendly: true,
+        sleeps: 6,
+        price: 235,
+        rating: 4.8,
+        reviewCount: 91,
+        lat: 54.234,
+        lng: -2.012,
+        affiliateUrl: "https://www.sykescottages.co.uk/",
+        desc: "Spacious converted farmstead barn overlooking dry-stone valleys with a sheltered wood-fired spa.",
+        img: "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=900&q=80",
+        fallback: ["#3A5A40", "#1B4332"]
+      },
+      {
+        id: 15,
+        title: "Isle of Skye Lochside Static Caravan",
+        region: "Scotland",
+        location: "Highlands",
+        stayType: "Lakeside Caravans",
+        tubType: "Electric Loch Spa",
+        tubCategory: "electric",
+        dogFriendly: true,
+        sleeps: 4,
+        price: 155,
+        rating: 4.8,
+        reviewCount: 76,
+        lat: 57.412,
+        lng: -6.196,
+        affiliateUrl: "https://www.cottages.com/",
+        desc: "Cosy modern static caravan perched by a quiet Scottish sea loch with heated decking and mountain views.",
+        img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
+        fallback: ["#264653", "#1B4332"]
+      }
+    ];
+
+    const CLEANING_FEE = 35;
+
+    /* =====================================================================
+       APP STATE (localStorage-backed)
+    ===================================================================== */
+    let currentUser = JSON.parse(localStorage.getItem("soak_user")) || null;
+    let savedIds = JSON.parse(localStorage.getItem("soak_saved")) || [];
+    let userRatings = JSON.parse(localStorage.getItem("soak_ratings")) || {};
+    let pastStays = JSON.parse(localStorage.getItem("soak_past_stays")) || [];
+
+    let currentTab = "explore";
+    let currentViewMode = "list";
+    let currentType = "All";
+    let currentRegion = "All";
+    let searchQuery = "";
+    let filterDogFriendly = false;
+    let filterTubCategory = null;
+    let filterMinSleeps = 0;
+    let filterMaxPrice = 0;
+
+    let activeBookingItem = null;
+    let lastConfirmedBooking = null;
+    let pastModalRating = 5;
+    let toastTimer = null;
+
+    let leafletMap = null;
+    let mapMarkersLayer = null;
+
+    /* =====================================================================
+       INITIALISATION & AUTH
+    ===================================================================== */
+    function init() {
+      const today = new Date().toISOString().split("T")[0];
+      document.getElementById("checkin-date").value = today;
+      document.getElementById("past-date").value = today;
+
+      if (currentUser) {
+        showApp();
+      } else {
+        showLogin();
+      }
+    }
+
+    function showLogin() {
+      document.getElementById("login-view").classList.remove("hidden");
+      document.getElementById("app-shell").classList.add("hidden");
+    }
+
+    function showApp() {
+      document.getElementById("login-view").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+      updateHeaderProfile();
+      updateCounts();
+      renderView();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      currentUser = {
+        name: document.getElementById("login-name").value.trim(),
+        email: document.getElementById("login-email").value.trim(),
+        homeRegion: document.getElementById("login-region").value,
+        favVibe: document.getElementById("login-vibe").value
+      };
+      localStorage.setItem("soak_user", JSON.stringify(currentUser));
+      showApp();
+      showToast(`Welcome to Soak & Stay, ${currentUser.name}!`);
+    }
+
+    function loginDemoProfile() {
+      currentUser = {
+        name: "Alex",
+        email: "alex@soakandstay.co.uk",
+        homeRegion: "South West",
+        favVibe: "Lakeside Caravans"
+      };
+      localStorage.setItem("soak_user", JSON.stringify(currentUser));
+      showApp();
+      showToast("Signed in with Demo Profile (Alex • South West)");
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem("soak_user");
+      showLogin();
+      showToast("You have been logged out.");
+    }
+
+    function updateHeaderProfile() {
+      if (!currentUser) return;
+      document.getElementById("header-name").textContent = currentUser.name;
+      document.getElementById("header-avatar").textContent = currentUser.name.charAt(0).toUpperCase();
+    }
+
+    /* =====================================================================
+       NAVIGATION & VIEW SWITCHING
+    ===================================================================== */
+    function switchTab(tab) {
+      currentTab = tab;
+
+      ["explore", "saved", "past"].forEach(t => {
+        document.getElementById(`dtab-${t}`).classList.toggle("active", t === tab);
+        document.getElementById(`mtab-${t}`).classList.toggle("active", t === tab);
+      });
+
+      const titleEl = document.getElementById("view-title");
+      const subtitleEl = document.getElementById("view-subtitle");
+      const catalogNoteEl = document.getElementById("catalog-note");
+      const viewToggleEl = document.getElementById("view-mode-toggle");
+      const filtersPanelEl = document.getElementById("filters-panel");
+      const pastStatsEl = document.getElementById("past-stats-bar");
+      const logBtnEl = document.getElementById("log-custom-stay-btn");
+
+      catalogNoteEl.classList.toggle("hidden", tab !== "explore");
+      viewToggleEl.classList.toggle("hidden", tab !== "explore");
+      filtersPanelEl.classList.toggle("hidden", tab !== "explore");
+      pastStatsEl.classList.toggle("hidden", tab !== "past");
+      logBtnEl.classList.toggle("hidden", tab !== "past");
+
+      if (tab === "explore") {
+        titleEl.textContent = "UK Hot Tub Getaways";
+        subtitleEl.textContent = "Lakeside caravans, over-water lodges, coastal cottages, pods, cabins, treehouses, huts, and barns.";
+      } else if (tab === "saved") {
+        titleEl.textContent = "Your Saved Getaways";
+        subtitleEl.textContent = "Your personal shortlist stored safely on this device.";
+      } else {
+        titleEl.textContent = "Past Stays & Journal";
+        subtitleEl.textContent = "Track your visited escapes, ratings, and private notes.";
+      }
+
+      renderView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      document.getElementById("btn-list-view").classList.toggle("active", mode === "list");
+      document.getElementById("btn-map-view").classList.toggle("active", mode === "map");
+      renderView();
+    }
+
+    /* =====================================================================
+       FILTERS
+    ===================================================================== */
+    function handleSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      renderView();
+    }
+
+    function filterType(type, btn) {
+      currentType = type;
+      document.querySelectorAll("#type-filters button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderView();
+    }
+
+    function filterRegion(region, btn) {
+      currentRegion = region;
+      document.querySelectorAll("#region-filters button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderView();
+    }
+
+    function toggleQuickFilter(kind) {
+      if (kind === "dog") {
+        filterDogFriendly = !filterDogFriendly;
+        document.getElementById("toggle-dog").classList.toggle("active", filterDogFriendly);
+      } else if (kind === "wood") {
+        filterTubCategory = filterTubCategory === "wood" ? null : "wood";
+        document.getElementById("toggle-wood").classList.toggle("active", filterTubCategory === "wood");
+        document.getElementById("toggle-electric").classList.remove("active");
+      } else if (kind === "electric") {
+        filterTubCategory = filterTubCategory === "electric" ? null : "electric";
+        document.getElementById("toggle-electric").classList.toggle("active", filterTubCategory === "electric");
+        document.getElementById("toggle-wood").classList.remove("active");
+      }
+      renderView();
+    }
+
+    function applySelectFilters() {
+      filterMinSleeps = parseInt(document.getElementById("filter-sleeps").value, 10) || 0;
+      filterMaxPrice = parseInt(document.getElementById("filter-price").value, 10) || 0;
+      renderView();
+    }
+
+    function resetFilters() {
+      currentType = "All";
+      currentRegion = "All";
+      searchQuery = "";
+      filterDogFriendly = false;
+      filterTubCategory = null;
+      filterMinSleeps = 0;
+      filterMaxPrice = 0;
+      document.getElementById("search-input").value = "";
+      document.getElementById("filter-sleeps").value = "0";
+      document.getElementById("filter-price").value = "0";
+      document.getElementById("toggle-dog").classList.remove("active");
+      document.getElementById("toggle-wood").classList.remove("active");
+      document.getElementById("toggle-electric").classList.remove("active");
+      document.querySelectorAll("#type-filters button").forEach((b, i) => b.classList.toggle("active", i === 0));
+      document.querySelectorAll("#region-filters button").forEach((b, i) => b.classList.toggle("active", i === 0));
+      renderView();
+    }
+
+    function getFilteredListings() {
+      let list = STAYS_CATALOG;
+      if (currentTab === "saved") {
+        return list.filter(item => savedIds.includes(item.id));
+      }
+      if (currentType !== "All") {
+        list = list.filter(item => item.stayType === currentType);
+      }
+      if (currentRegion !== "All") {
+        list = list.filter(item => item.region === currentRegion);
+      }
+      if (filterDogFriendly) {
+        list = list.filter(item => item.dogFriendly);
+      }
+      if (filterTubCategory) {
+        list = list.filter(item => item.tubCategory === filterTubCategory);
+      }
+      if (filterMinSleeps > 0) {
+        list = list.filter(item => item.sleeps >= filterMinSleeps);
+      }
+      if (filterMaxPrice > 0) {
+        list = list.filter(item => item.price <= filterMaxPrice);
+      }
+      if (searchQuery) {
+        list = list.filter(item =>
+          `${item.title} ${item.region} ${item.location} ${item.stayType} ${item.tubType} ${item.desc}`
+            .toLowerCase()
+            .includes(searchQuery)
+        );
+      }
+      return list;
+    }
+
+    /* =====================================================================
+       COUNTS, WISHLIST & PERSONAL RATINGS
+    ===================================================================== */
+    function updateCounts() {
+      document.getElementById("dcount-saved").textContent = savedIds.length;
+      document.getElementById("mcount-saved").textContent = savedIds.length;
+      document.getElementById("dcount-past").textContent = pastStays.length;
+      document.getElementById("mcount-past").textContent = pastStays.length;
+    }
+
+    function toggleSave(id) {
+      const item = STAYS_CATALOG.find(g => g.id === id);
+      if (!item) return;
+      if (savedIds.includes(id)) {
+        savedIds = savedIds.filter(savedId => savedId !== id);
+        showToast(`Removed "${item.title}" from Saved`);
+      } else {
+        savedIds.push(id);
+        showToast(`Saved "${item.title}" to wishlist`);
+      }
+      localStorage.setItem("soak_saved", JSON.stringify(savedIds));
+      updateCounts();
+      renderView();
+    }
+
+    function rateListing(id, stars) {
+      userRatings[id] = stars;
+      localStorage.setItem("soak_ratings", JSON.stringify(userRatings));
+      const item = STAYS_CATALOG.find(g => g.id === id);
+      showToast(`Rated "${item.title}" ${stars}/5 stars`);
+      renderView();
+    }
+
+    function renderStarButtons(currentRating, fnName, idArg) {
+      let html = "";
+      for (let i = 1; i <= 5; i++) {
+        html += `<button type="button" class="star-btn ${i <= currentRating ? "filled" : ""}" onclick="${fnName}(${idArg}, ${i})" aria-label="Rate ${i} out of 5">★</button>`;
+      }
+      return html;
+    }
+
+    /* =====================================================================
+       RENDER ROUTER
+    ===================================================================== */
+    function renderView() {
+      const listingsGrid = document.getElementById("listings-grid");
+      const mapWrap = document.getElementById("map-view-wrap");
+      const journalGrid = document.getElementById("journal-grid");
+      const emptyState = document.getElementById("empty-state");
+
+      if (currentTab === "past") {
+        listingsGrid.classList.add("hidden");
+        mapWrap.classList.add("hidden");
+        renderPastStays();
+        return;
+      }
+
+      journalGrid.classList.add("hidden");
+      const filtered = getFilteredListings();
+
+      if (currentTab === "explore") {
+        document.getElementById("results-count").textContent = `Showing ${filtered.length} of ${STAYS_CATALOG.length} featured stays`;
+      }
+
+      if (currentTab === "explore" && currentViewMode === "map") {
+        listingsGrid.classList.add("hidden");
+        emptyState.classList.add("hidden");
+        renderMap(filtered);
+        return;
+      }
+
+      mapWrap.classList.add("hidden");
+      listingsGrid.classList.remove("hidden");
+      listingsGrid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const emptyTitle = document.getElementById("empty-title");
+        const emptyDesc = document.getElementById("empty-desc");
+        const emptyCta = document.getElementById("empty-cta");
+        if (currentTab === "saved") {
+          emptyTitle.textContent = "No saved getaways yet";
+          emptyDesc.textContent = "Tap the heart icon on any caravan, lodge, pod, cabin, or cottage to build your shortlist.";
+          emptyCta.textContent = "Explore Getaways";
+          emptyCta.onclick = () => switchTab("explore");
+        } else {
+          emptyTitle.textContent = "No matching stays found";
+          emptyDesc.textContent = "Try adjusting your search term, stay type, or quick filters to discover more spots.";
+          emptyCta.textContent = "Reset Filters";
+          emptyCta.onclick = resetFilters;
+        }
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+
+      filtered.forEach(item => {
+        const isSaved = savedIds.includes(item.id);
+        const myRating = userRatings[item.id] || 0;
+        const isPicked = currentUser && (item.stayType === currentUser.favVibe || item.region === currentUser.homeRegion);
+        const fallbackUrl = createFallbackSvg(item.title, item.fallback[0], item.fallback[1]);
+
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-media">
+            <img
+              src="${item.img}"
+              alt="${item.title}"
+              loading="lazy"
+              onerror="this.onerror=null; this.src='${fallbackUrl}';"
+            />
+            <span class="badge-tub">${item.tubType}</span>
+            ${isPicked ? '<span class="badge-picked">Picked for you</span>' : ""}
+            <button
+              type="button"
+              class="save-btn ${isSaved ? "saved" : ""}"
+              onclick="toggleSave(${item.id})"
+              aria-label="${isSaved ? "Remove from saved" : "Save getaway"}"
+            >${isSaved ? "♥" : "♡"}</button>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-meta-top">
+                <div class="card-eyebrow">${item.region} · ${item.stayType}</div>
+                <div class="card-rating">
+                  <span class="star">★</span> ${item.rating.toFixed(1)}
+                  <span class="rev">(${item.reviewCount})</span>
+                </div>
+              </div>
+              <h3 class="card-title">${item.title}</h3>
+              <p class="card-desc">${item.desc}</p>
+              <div class="card-tags">
+                <span class="attr-tag">Sleeps ${item.sleeps}</span>
+                <span class="attr-tag">${item.tubCategory === "wood" ? "🔥 Wood-Fired" : "⚡ Electric"}</span>
+                ${item.dogFriendly ? '<span class="attr-tag">🐾 Dog-Friendly</span>' : ""}
+              </div>
+            </div>
+            <div>
+              <div class="card-rating-bar">
+                <span>${myRating ? "Your rating:" : "Rate this stay:"}</span>
+                <div class="star-picker">${renderStarButtons(myRating, "rateListing", item.id)}</div>
+              </div>
+              <div class="card-footer">
+                <div class="price">£${item.price} <span>/ night</span></div>
+                <div class="card-footer-actions">
+                  <button type="button" class="btn-outline btn-compact" onclick="openPastStayModal(${item.id})">Log</button>
+                  <button type="button" class="btn-primary btn-compact" onclick="openBookingModal(${item.id})">Book Stay</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        listingsGrid.appendChild(card);
+      });
+    }
+
+    /* =====================================================================
+       INTERACTIVE LEAFLET MAP VIEW
+    ===================================================================== */
+    function renderMap(filtered) {
+      const mapWrap = document.getElementById("map-view-wrap");
+      mapWrap.classList.remove("hidden");
+
+      if (!leafletMap && typeof L !== "undefined") {
+        leafletMap = L.map("stays-map", { scrollWheelZoom: false }).setView([54.0, -2.5], 6);
+        L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+          attribution: "&copy; OpenStreetMap &copy; CARTO",
+          maxZoom: 18
+        }).addTo(leafletMap);
+        mapMarkersLayer = L.layerGroup().addTo(leafletMap);
+      }
+
+      if (!leafletMap || !mapMarkersLayer) return;
+
+      mapMarkersLayer.clearLayers();
+      const bounds = [];
+
+      filtered.forEach(item => {
+        const fallbackUrl = createFallbackSvg(item.title, item.fallback[0], item.fallback[1]);
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="price-marker-pin">£${item.price}</div>`,
+          iconSize: [54, 28],
+          iconAnchor: [27, 14]
+        });
+
+        const popupHtml = `
+          <div class="map-popup-card">
+            <img src="${item.img}" alt="${item.title}" onerror="this.onerror=null; this.src='${fallbackUrl}';" />
+            <div class="map-popup-body">
+              <div class="map-popup-meta">${item.region} · ${item.stayType}</div>
+              <div class="map-popup-title">${item.title}</div>
+              <div class="map-popup-sub">${item.tubType} · ★ ${item.rating.toFixed(1)} · Sleeps ${item.sleeps}</div>
+              <div class="map-popup-footer">
+                <div class="map-popup-price">£${item.price} <span>/ night</span></div>
+                <button type="button" class="map-popup-btn" onclick="openBookingModal(${item.id})">View &amp; Book</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        L.marker([item.lat, item.lng], { icon }).bindPopup(popupHtml).addTo(mapMarkersLayer);
+        bounds.push([item.lat, item.lng]);
+      });
+
+      setTimeout(() => {
+        leafletMap.invalidateSize();
+        if (bounds.length > 0) {
+          leafletMap.fitBounds(bounds, { padding: [38, 38], maxZoom: 10 });
+        } else {
+          leafletMap.setView([54.0, -2.5], 6);
+        }
+      }, 120);
+    }
+
+    /* =====================================================================
+       PAST STAYS & MEMORY JOURNAL
+    ===================================================================== */
+    function renderPastStays() {
+      const statsEl = document.getElementById("past-stats-bar");
+      const journalGrid = document.getElementById("journal-grid");
+      const emptyState = document.getElementById("empty-state");
+
+      const totalTrips = pastStays.length;
+      const totalNights = pastStays.reduce((sum, s) => sum + (Number(s.nights) || 0), 0);
+      const ratedStays = pastStays.filter(s => s.rating > 0);
+      const avgRating = ratedStays.length
+        ? (ratedStays.reduce((sum, s) => sum + Number(s.rating), 0) / ratedStays.length).toFixed(1)
+        : "—";
+
+      let topRegion = "—";
+      if (totalTrips > 0) {
+        const counts = {};
+        pastStays.forEach(s => {
+          counts[s.region] = (counts[s.region] || 0) + 1;
+        });
+        topRegion = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+      }
+
+      statsEl.innerHTML = `
+        <div class="stat-card"><div class="stat-label">Trips Taken</div><div class="stat-value">${totalTrips}</div></div>
+        <div class="stat-card"><div class="stat-label">Nights Soaked</div><div class="stat-value">${totalNights}</div></div>
+        <div class="stat-card"><div class="stat-label">Average Rating</div><div class="stat-value">${avgRating}</div></div>
+        <div class="stat-card"><div class="stat-label">Top Region</div><div class="stat-value" style="font-size: 1.15rem;">${topRegion}</div></div>
+      `;
+
+      journalGrid.innerHTML = "";
+      if (totalTrips === 0) {
+        journalGrid.classList.add("hidden");
+        document.getElementById("empty-title").textContent = "Your memory journal is empty";
+        document.getElementById("empty-desc").textContent = "Log a past hot tub getaway or add a confirmed booking to track your UK adventures.";
+        document.getElementById("empty-cta").textContent = "+ Log Custom Past Stay";
+        document.getElementById("empty-cta").onclick = () => openPastStayModal();
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      journalGrid.classList.remove("hidden");
+
+      pastStays.forEach(stay => {
+        const tagsHtml = (stay.tags || [])
+          .filter(Boolean)
+          .map(t => `<span class="journal-tag">${t}</span>`)
+          .join("");
+
+        const card = document.createElement("article");
+        card.className = "journal-card";
+        card.innerHTML = `
+          <div class="journal-top">
+            <div>
+              <div class="journal-eyebrow">${stay.region} · ${stay.date || "Visited"} · ${stay.nights} night${stay.nights > 1 ? "s" : ""}</div>
+              <h3 class="journal-title">${stay.title}</h3>
+            </div>
+            <button type="button" class="btn-danger-ghost" onclick="deletePastStay(${stay.id})">Delete</button>
+          </div>
+          ${tagsHtml ? `<div class="journal-tags">${tagsHtml}</div>` : ""}
+          ${stay.notes ? `<p class="journal-notes">${stay.notes}</p>` : ""}
+          <div class="journal-footer">
+            <span style="font-size: 0.76rem; color: var(--muted); font-weight: 600;">Your rating:</span>
+            <div class="star-picker">${renderStarButtons(stay.rating || 0, "updatePastStayRating", stay.id)}</div>
+          </div>
+        `;
+        journalGrid.appendChild(card);
+      });
+    }
+
+    function openPastStayModal(listingId) {
+      const heading = document.getElementById("past-modal-heading");
+      if (listingId) {
+        const item = STAYS_CATALOG.find(g => g.id === listingId);
+        if (!item) return;
+        heading.textContent = "Log Visited Stay";
+        document.getElementById("past-title").value = item.title;
+        document.getElementById("past-region").value = item.region;
+        pastModalRating = userRatings[item.id] || 5;
+      } else {
+        heading.textContent = "Log a Custom Past Stay";
+        document.getElementById("past-title").value = "";
+        document.getElementById("past-region").value = currentUser ? currentUser.homeRegion : "South West";
+        pastModalRating = 5;
+      }
+      document.getElementById("past-nights").value = 2;
+      document.getElementById("past-tags").value = "";
+      document.getElementById("past-notes").value = "";
+      renderPastModalStars();
+      document.getElementById("past-stay-modal").classList.remove("hidden");
+    }
+
+    function setPastModalRating(_, stars) {
+      pastModalRating = stars;
+      renderPastModalStars();
+    }
+
+    function renderPastModalStars() {
+      document.getElementById("past-modal-stars").innerHTML = renderStarButtons(pastModalRating, "setPastModalRating", 0);
+    }
+
+    function savePastStay(e) {
+      e.preventDefault();
+      const rawTags = document.getElementById("past-tags").value;
+      const entry = {
+        id: Date.now(),
+        title: document.getElementById("past-title").value.trim(),
+        region: document.getElementById("past-region").value,
+        date: document.getElementById("past-date").value,
+        nights: parseInt(document.getElementById("past-nights").value, 10) || 1,
+        rating: pastModalRating,
+        tags: rawTags.split(",").map(t => t.trim()).filter(Boolean),
+        notes: document.getElementById("past-notes").value.trim()
+      };
+      pastStays.unshift(entry);
+      localStorage.setItem("soak_past_stays", JSON.stringify(pastStays));
+      updateCounts();
+      closeModal("past-stay-modal");
+      showToast(`Added "${entry.title}" to your Past Stays journal`);
+      if (currentTab === "past") renderView();
+    }
+
+    function updatePastStayRating(stayId, stars) {
+      pastStays = pastStays.map(s => (s.id === stayId ? { ...s, rating: stars } : s));
+      localStorage.setItem("soak_past_stays", JSON.stringify(pastStays));
+      showToast(`Updated stay rating to ${stars}/5 stars`);
+      renderPastStays();
+    }
+
+    function deletePastStay(stayId) {
+      pastStays = pastStays.filter(s => s.id !== stayId);
+      localStorage.setItem("soak_past_stays", JSON.stringify(pastStays));
+      updateCounts();
+      showToast("Removed stay from your journal");
+      renderPastStays();
+    }
+
+    /* =====================================================================
+       PROFILE MODAL
+    ===================================================================== */
+    function openProfileModal() {
+      if (!currentUser) return;
+      document.getElementById("prof-name").value = currentUser.name;
+      document.getElementById("prof-region").value = currentUser.homeRegion;
+      document.getElementById("prof-vibe").value = currentUser.favVibe;
+
+      const ratingsCount = Object.keys(userRatings).length;
+      document.getElementById("profile-stats-summary").innerHTML = `
+        <div class="breakdown-row"><span>Saved Getaways</span><strong>${savedIds.length}</strong></div>
+        <div class="breakdown-row"><span>Past Stays Logged</span><strong>${pastStays.length}</strong></div>
+        <div class="breakdown-row"><span>Stays Rated</span><strong>${ratingsCount}</strong></div>
+      `;
+      document.getElementById("profile-modal").classList.remove("hidden");
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      currentUser.name = document.getElementById("prof-name").value.trim();
+      currentUser.homeRegion = document.getElementById("prof-region").value;
+      currentUser.favVibe = document.getElementById("prof-vibe").value;
+      localStorage.setItem("soak_user", JSON.stringify(currentUser));
+      updateHeaderProfile();
+      closeModal("profile-modal");
+      showToast("Preferences updated — refreshed your personalised picks!");
+      renderView();
+    }
+
+    /* =====================================================================
+       BOOKING MODAL
+    ===================================================================== */
+    function openBookingModal(id) {
+      const item = STAYS_CATALOG.find(g => g.id === id);
+      if (!item) return;
+      activeBookingItem = item;
+      lastConfirmedBooking = null;
+
+      document.getElementById("modal-title").textContent = item.title;
+      document.getElementById("modal-meta").textContent = `${item.region} • ${item.location} — ${item.tubType}`;
+      document.getElementById("nights-select").value = "2";
+      document.getElementById("guest-count").value = "2";
+      document.getElementById("modal-affiliate-link").href = item.affiliateUrl || "#";
+      updateBookingTotal();
+
+      document.getElementById("booking-form-view").classList.remove("hidden");
+      document.getElementById("booking-success-view").classList.add("hidden");
+      document.getElementById("booking-modal").classList.remove("hidden");
+    }
+
+    function updateBookingTotal() {
+      if (!activeBookingItem) return;
+      const nights = parseInt(document.getElementById("nights-select").value, 10) || 1;
+      const subtotal = activeBookingItem.price * nights;
+      const total = subtotal + CLEANING_FEE;
+      document.getElementById("breakdown-nights-label").textContent = `£${activeBookingItem.price} × ${nights} night${nights > 1 ? "s" : ""}`;
+      document.getElementById("breakdown-subtotal").textContent = `£${subtotal}`;
+      document.getElementById("breakdown-total").textContent = `£${total}`;
+    }
+
+    function confirmBooking(e) {
+      e.preventDefault();
+      if (!activeBookingItem) return;
+      const date = document.getElementById("checkin-date").value;
+      const nights = parseInt(document.getElementById("nights-select").value, 10) || 1;
+      const guests = parseInt(document.getElementById("guest-count").value, 10) || 2;
+      const refNum = Math.floor(1000 + Math.random() * 9000);
+      const ref = `SS-2026-${refNum}`;
+
+      lastConfirmedBooking = {
+        id: Date.now(),
+        title: activeBookingItem.title,
+        region: activeBookingItem.region,
+        date,
+        nights,
+        rating: 0,
+        tags: [activeBookingItem.stayType, "Booked via Soak & Stay"],
+        notes: `Booked for ${guests} guest${guests > 1 ? "s" : ""} (Ref: ${ref}).`
+      };
+
+      document.getElementById("confirm-summary").textContent = `${activeBookingItem.title} • ${nights} night${nights > 1 ? "s" : ""} from ${date} for ${guests} guest${guests > 1 ? "s" : ""}.`;
+      document.getElementById("confirm-ref").textContent = ref;
+      document.getElementById("booking-form-view").classList.add("hidden");
+      document.getElementById("booking-success-view").classList.remove("hidden");
+      showToast(`Booking confirmed! Reference: ${ref}`);
+    }
+
+    function addConfirmedToPastStays() {
+      if (!lastConfirmedBooking) return;
+      pastStays.unshift(lastConfirmedBooking);
+      localStorage.setItem("soak_past_stays", JSON.stringify(pastStays));
+      updateCounts();
+      closeModal("booking-modal");
+      showToast(`Added "${lastConfirmedBooking.title}" to Past Stays`);
+      switchTab("past");
+    }
+
+    /* =====================================================================
+       MODAL & TOAST HELPERS
+    ===================================================================== */
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add("hidden");
+    }
+
+    function handleBackdropClick(e, modalId) {
+      if (e.target.id === modalId) {
+        closeModal(modalId);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2800);
+    }
+
+    init();
+  </script>
+</body>
+</html>
