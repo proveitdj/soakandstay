@@ -214,9 +214,7 @@
           <div class="field"><label for="auth-password">Password</label><input type="password" id="auth-password" required minlength="6" placeholder="At least 6 characters" /></div>
           <button type="submit" class="btn btn-primary" style="width:100%;" id="auth-submit-btn">Sign In &amp; Sync</button>
         </form>
-        <div style="margin-top:0.85rem;display:flex;gap:0.5rem;">
-          <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="continueLocalDemo()">Browse Offline Demo</button>
-        </div>
+      
         <p id="auth-msg" style="margin-top:0.75rem;font-size:0.83rem;color:var(--text-muted);"></p>
       </section>
     </div>
@@ -360,7 +358,7 @@
 
     async function handleAuthSubmit(e) {
       e.preventDefault();
-      if (!sb) return continueLocalDemo();
+      if (!sb) { document.getElementById("auth-msg").textContent = "Unable to connect to Supabase. Please refresh and try again."; return; }
       const email = document.getElementById("auth-email").value.trim(), password = document.getElementById("auth-password").value, msg = document.getElementById("auth-msg");
       if (state.authMode === "signup") {
         const name = document.getElementById("auth-name").value.trim() || email.split("@")[0], home_region = document.getElementById("auth-region").value, fav_vibe = document.getElementById("auth-vibe").value;
